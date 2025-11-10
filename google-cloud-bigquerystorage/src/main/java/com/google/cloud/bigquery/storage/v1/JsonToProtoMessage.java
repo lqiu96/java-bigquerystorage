@@ -29,6 +29,7 @@ import com.google.protobuf.DynamicMessage;
 import com.google.protobuf.UninitializedMessageException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -685,6 +686,16 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
         }
         break;
       case STRING:
+        if (fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
+          if (val instanceof Short
+              || val instanceof Integer
+              || val instanceof Long) {
+            protoMsg.setField(fieldDescriptor, Instant.ofEpochMilli((Long) val).toString());
+            return;
+          } else if (val instanceof String) {
+            protoMsg.setField(fieldDescriptor, val);
+          }
+        }
         if (val instanceof String) {
           protoMsg.setField(fieldDescriptor, val);
           return;
