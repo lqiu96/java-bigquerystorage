@@ -526,17 +526,8 @@ public class SchemaAwareStreamWriter<T> implements AutoCloseable {
                 .setName(this.getStreamName())
                 .setView(WriteStreamView.FULL)
                 .build();
-
-//        WriteStream writeStream = this.client.getWriteStream(writeStreamRequest);
-        TableSchema tableSchema1 = TableSchema.newBuilder()
-            .addFields(
-                TableFieldSchema.newBuilder()
-                    .setName("timestampField")
-                    .setType(TableFieldSchema.Type.TIMESTAMP)
-                    .setMode(TableFieldSchema.Mode.NULLABLE)
-                    .build()
-            ).build();
-        this.tableSchema = tableSchema1;
+        WriteStream writeStream = this.client.getWriteStream(writeStreamRequest);
+        this.tableSchema = writeStream.getTableSchema();
         this.location = "us";
         this.skipRefreshStreamWriter = false;
       } else {
