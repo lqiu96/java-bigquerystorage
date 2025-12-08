@@ -48,7 +48,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -693,7 +692,9 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
             protoMsg.setField(fieldDescriptor, fromEpochMicros((Long) val).toString());
           } else if (val instanceof Timestamp) {
             Timestamp timestamp = (Timestamp) val;
-            protoMsg.setField(fieldDescriptor, Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).toString());
+            protoMsg.setField(
+                fieldDescriptor,
+                Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).toString());
           }
           return;
         }
@@ -983,7 +984,9 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
               protoMsg.addRepeatedField(fieldDescriptor, fromEpochMicros((Long) val).toString());
             } else if (val instanceof Timestamp) {
               Timestamp timestamp = (Timestamp) val;
-              protoMsg.addRepeatedField(fieldDescriptor, Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).toString());
+              protoMsg.addRepeatedField(
+                  fieldDescriptor,
+                  Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).toString());
             }
             return;
           }
