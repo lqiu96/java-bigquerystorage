@@ -633,6 +633,26 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
               protoMsg.setField(fieldDescriptor, val);
               return;
             }
+          } else if (fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
+            if (val instanceof String) {
+              Double parsed = Doubles.tryParse((String) val);
+              if (parsed != null) {
+                protoMsg.setField(fieldDescriptor, parsed.longValue());
+                return;
+              }
+              TemporalAccessor parsedTime = TIMESTAMP_FORMATTER.parse((String) val);
+              protoMsg.setField(
+                  fieldDescriptor,
+                  parsedTime.getLong(ChronoField.INSTANT_SECONDS) * 1000000
+                      + parsedTime.getLong(ChronoField.MICRO_OF_SECOND));
+              return;
+            } else if (val instanceof Long) {
+              protoMsg.setField(fieldDescriptor, val);
+              return;
+            } else if (val instanceof Integer) {
+              protoMsg.setField(fieldDescriptor, Long.valueOf((Integer) val));
+              return;
+            }
           }
         }
         if (val instanceof Integer) {
@@ -682,14 +702,14 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
         // BQ Table Timestamp Fields are transmitted as a String. Check this first
         // as numeric values may actually represent a timestamp (micros from epoch).
         // Supported types: https://docs.cloud.google.com/bigquery/docs/supported-data-types
-        if (fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
+        if (fieldSchema != null && fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
           if (val instanceof String) {
             String value = (String) val;
             if (isValidTimestamp(value)) {
               protoMsg.setField(fieldDescriptor, value);
             }
           } else if (val instanceof Short || val instanceof Integer || val instanceof Long) {
-            protoMsg.setField(fieldDescriptor, fromEpochMicros((Long) val).toString());
+            protoMsg.setField(fieldDescriptor, ((Long) val).toString());
           } else if (val instanceof Timestamp) {
             Timestamp timestamp = (Timestamp) val;
             protoMsg.setField(
@@ -974,14 +994,14 @@ public class JsonToProtoMessage implements ToProtoConverter<Object> {
           // BQ Table Timestamp Fields are transmitted as a String. Check this first
           // as numeric values may actually represent a timestamp (micros from epoch).
           // Supported types: https://docs.cloud.google.com/bigquery/docs/supported-data-types
-          if (fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
+          if (fieldSchema != null && fieldSchema.getType() == TableFieldSchema.Type.TIMESTAMP) {
             if (val instanceof String) {
               String value = (String) val;
               if (isValidTimestamp(value)) {
                 protoMsg.addRepeatedField(fieldDescriptor, value);
               }
             } else if (val instanceof Short || val instanceof Integer || val instanceof Long) {
-              protoMsg.addRepeatedField(fieldDescriptor, fromEpochMicros((Long) val).toString());
+              protoMsg.setField(fieldDescriptor, ((Long) val).toString());
             } else if (val instanceof Timestamp) {
               Timestamp timestamp = (Timestamp) val;
               protoMsg.addRepeatedField(
